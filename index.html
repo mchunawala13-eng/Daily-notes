@@ -6,8 +6,8 @@
 <title>Daily Notes</title>
 <meta name="theme-color" content="#B33A3A">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Daily Notes">
@@ -269,7 +269,7 @@
     </div>
   </div>
 
-  <footer>Saved on this device only</footer>
+  <footer id="footer">Saved on this device only</footer>
 </div>
 
 <script>
@@ -384,8 +384,30 @@ if('serviceWorker' in navigator){
   });
 }
 
+// Install self-check — reports any file Chrome needs but can't fetch
+async function selfCheck(){
+  const files = ['manifest.json','icon-192.png','icon-512.png','icon-192-maskable.png','icon-512-maskable.png','sw.js'];
+  const missing = [];
+  await Promise.all(files.map(async (f) => {
+    try{
+      const r = await fetch(f, {cache:'no-store'});
+      if(!r.ok) missing.push(f);
+    }catch(e){ missing.push(f); }
+  }));
+  const foot = $('footer');
+  if(missing.length){
+    foot.innerHTML = 'Install blocked — missing: ' + missing.join(', ');
+    foot.style.color = '#8a1f1f';
+    foot.style.opacity = '1';
+    foot.style.fontWeight = '700';
+  } else {
+    foot.textContent = 'All install files OK · saved on this device only';
+  }
+}
+
 stampToday();
 setActiveDate(new Date());
+setTimeout(selfCheck, 800);
 </script>
 </body>
 </html>
